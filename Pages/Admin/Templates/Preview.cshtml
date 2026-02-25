@@ -1,0 +1,162 @@
+﻿@page "{id:int}"
+@model DocumentGenerator1.Pages.Admin.Templates.PreviewModel
+@{
+    ViewData["Title"] = "Preview Template";
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>Preview: @Model.Template.Name</h1>
+        <div>
+            <a asp-page="Edit" asp-route-id="@Model.Template.Id" class="btn btn-warning">
+                <i class="bi bi-pencil"></i> Edit
+            </a>
+            <a asp-page="Index" class="btn btn-secondary">
+                <i class="bi bi-arrow-left"></i> Back to List
+            </a>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5>Template Details</h5>
+                </div>
+                <div class="card-body">
+                    <table class="table table-borderless">
+                        <tr>
+                            <th style="width: 150px;">Name:</th>
+                            <td>@Model.Template.Name</td>
+                        </tr>
+                        <tr>
+                            <th>Description:</th>
+                            <td>@Model.Template.Description</td>
+                        </tr>
+                        <tr>
+                            <th>Price:</th>
+                            <td>$@Model.Template.Price</td>
+                        </tr>
+                        <tr>
+                            <th>Status:</th>
+                            <td>
+                                @if (Model.Template.IsActive)
+                                {
+                                    <span class="badge bg-success">Active</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-danger">Inactive</span>
+                                }
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>Review Period:</th>
+                            <td>@Model.Template.ReviewPeriodDays days</td>
+                        </tr>
+                        <tr>
+                            <th>Created:</th>
+                            <td>@Model.Template.CreatedAt.ToString("yyyy-MM-dd HH:mm")</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h5>Questionnaire Fields</h5>
+                </div>
+                <div class="card-body">
+                    @if (Model.Questionnaire?.Fields != null && Model.Questionnaire.Fields.Any())
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>Field Name</th>
+                                        <th>Type</th>
+                                        <th>Required</th>
+                                        <th>Options</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var field in Model.Questionnaire.Fields)
+                                    {
+                                        <tr>
+                                            <td>@field.FieldName</td>
+                                            <td>@field.FieldType</td>
+                                            <td>
+                                                @if (field.IsRequired)
+                                                {
+                                                    <span class="badge bg-success">Required</span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="badge bg-secondary">Optional</span>
+                                                }
+                                            </td>
+                                            <td>
+                                                @if (field.FieldOptions != null && field.FieldOptions.Any())
+                                                {
+                                                    @string.Join(", ", field.FieldOptions)
+                                                }
+                                                else
+                                                {
+                                                    <span class="text-muted">-</span>
+                                                }
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                    else
+                    {
+                        <p class="text-muted">No questionnaire fields defined for this template.</p>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5>Template File</h5>
+                </div>
+                <div class="card-body">
+                    @if (!string.IsNullOrEmpty(Model.Template.TemplatePath))
+                    {
+                        <a href="@Model.Template.TemplatePath" class="btn btn-primary w-100" target="_blank">
+                            <i class="bi bi-file-pdf"></i> View Template File
+                        </a>
+                    }
+                    else
+                    {
+                        <p class="text-muted">No template file uploaded.</p>
+                    }
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h5>Statistics</h5>
+                </div>
+                <div class="card-body">
+                    <ul class="list-group list-group-flush">
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            Documents Generated
+                            <span class="badge bg-primary rounded-pill">@(Model.Template.Documents?.Count ?? 0)</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            Total Revenue
+                            <span class="badge bg-success rounded-pill">
+                                $@(Model.Template.Documents?.Count * Model.Template.Price ?? 0)
+                            </span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,133 @@
+﻿@page "{id:int}"
+@model DocumentGenerator1.Pages.GenerateModel
+@{
+    ViewData["Title"] = "Generate Document";
+}
+
+<div class="container mt-4">
+    <h1>Generate Document: @Model.Template.Name</h1>
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger">@TempData["Error"]</div>
+    }
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Please fill the following information</h5>
+                </div>
+                <div class="card-body">
+                    <form method="post">
+                        @Html.AntiForgeryToken()
+
+                        @if (Model.Questionnaire?.Fields != null)
+                        {
+                            @foreach (var field in Model.Questionnaire.Fields)
+                            {
+                                <div class="form-group mb-3">
+                                    <label class="control-label">
+                                        @field.FieldName
+                                        @if (field.IsRequired)
+                                        {
+                                            <span class="text-danger">*</span>
+                                        }
+                                    </label>
+
+                                    @switch (field.FieldType)
+                                    {
+                                        case "text":
+                                        case "number":
+                                        case "date":
+                                            <input type="@field.FieldType"
+                                                   name="formData[@field.FieldName]"
+                                                   class="form-control"
+                                            @(field.IsRequired ? "required" : "") />
+                                            break;
+
+                                        case "dropdown":
+                                            <select name="formData[@field.FieldName]"
+                                                    class="form-control"
+                                            @(field.IsRequired ? "required" : "")>
+                                                <option value="">-- Select --</option>
+                                                @if (field.FieldOptions != null)
+                                                {
+                                                    @foreach (var option in field.FieldOptions)
+                                                    {
+                                                        <option value="@option">@option</option>
+                                                    }
+                                                }
+                                            </select>
+                                            break;
+
+                                        case "checkbox":
+                                            <div class="form-check">
+                                                <input type="checkbox"
+                                                       name="formData[@field.FieldName]"
+                                                       class="form-check-input"
+                                                       value="true" />
+                                            </div>
+                                            break;
+
+                                        case "radio":
+                                            @if (field.FieldOptions != null)
+                                            {
+                                                @foreach (var option in field.FieldOptions)
+                                                {
+                                                    <div class="form-check">
+                                                        <input type="radio"
+                                                               name="formData[@field.FieldName]"
+                                                               class="form-check-input"
+                                                               value="@option"
+                                                        @(field.IsRequired ? "required" : "") />
+                                                        <label class="form-check-label">@option</label>
+                                                    </div>
+                                                }
+                                            }
+                                            break;
+
+                                        case "textarea":
+                                            <textarea name="formData[@field.FieldName]"
+                                                      class="form-control"
+                                                      rows="3"
+                                            @(field.IsRequired ? "required" : "")></textarea>
+                                            break;
+                                    }
+
+                                    @if (field.FieldType == "checkbox")
+                                    {
+                                        <input type="hidden" name="formData[@field.FieldName]" value="false" />
+                                    }
+                                </div>
+                            }
+                        }
+
+                        <div class="form-group mt-4">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-file-pdf"></i> Generate Document
+                            </button>
+                            <a asp-page="/Dashboard" class="btn btn-secondary">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Template Info</h5>
+                </div>
+                <div class="card-body">
+                    <p><strong>Price:</strong> $@Model.Template.Price</p>
+                    <p><strong>Description:</strong> @Model.Template.Description</p>
+                    <p class="text-muted small">
+                        <i class="bi bi-info-circle"></i>
+                        After generation, your document will be reviewed by our team before available for download.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

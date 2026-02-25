@@ -1,0 +1,122 @@
+﻿@page
+@model DocumentGenerator1.Pages.Admin.Templates.CreateModel
+@{
+    ViewData["Title"] = "Create Template";
+}
+
+<div class="container mt-4">
+    <h1>Create New Template</h1>
+
+    <form method="post" enctype="multipart/form-data">
+        <div class="row">
+            <div class="col-md-8">
+                <div class="card">
+                    <div class="card-body">
+                        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+                        <div class="form-group mb-3">
+                            <label asp-for="Input.Name" class="control-label"></label>
+                            <input asp-for="Input.Name" class="form-control" />
+                            <span asp-validation-for="Input.Name" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <label asp-for="Input.Description" class="control-label"></label>
+                            <textarea asp-for="Input.Description" class="form-control" rows="3"></textarea>
+                            <span asp-validation-for="Input.Description" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <label asp-for="Input.Price" class="control-label"></label>
+                            <input asp-for="Input.Price" class="form-control" />
+                            <span asp-validation-for="Input.Price" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <label asp-for="Input.ReviewPeriodDays" class="control-label"></label>
+                            <input asp-for="Input.ReviewPeriodDays" class="form-control" type="number" />
+                            <span asp-validation-for="Input.ReviewPeriodDays" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <label asp-for="Input.TemplateFile" class="control-label"></label>
+                            <input asp-for="Input.TemplateFile" class="form-control" type="file" />
+                            <small class="form-text text-muted">Upload PDF or DOCX template file</small>
+                            <span asp-validation-for="Input.TemplateFile" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <div class="form-check">
+                                <input asp-for="Input.IsActive" class="form-check-input" />
+                                <label asp-for="Input.IsActive" class="form-check-label"></label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card">
+                    <div class="card-header">
+                        <h5>Questionnaire Builder</h5>
+                    </div>
+                    <div class="card-body">
+                        <div id="fields-container">
+                            <!-- Dynamic fields will be added here -->
+                        </div>
+
+                        <button type="button" class="btn btn-sm btn-secondary" onclick="addField()">
+                            <i class="bi bi-plus"></i> Add Field
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-3">
+            <button type="submit" class="btn btn-primary">Create Template</button>
+            <a asp-page="Index" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <script>
+        let fieldCount = 0;
+
+        function addField() {
+            const container = document.getElementById('fields-container');
+            const fieldHtml = `
+                <div class="field-item mb-3 border p-2" id="field-${fieldCount}">
+                    <div class="form-group">
+                        <input type="text" name="Fields[${fieldCount}].FieldName" class="form-control" placeholder="Field Name" />
+                    </div>
+                    <div class="form-group">
+                        <select name="Fields[${fieldCount}].FieldType" class="form-control">
+                            <option value="text">Text</option>
+                            <option value="number">Number</option>
+                            <option value="date">Date</option>
+                            <option value="dropdown">Dropdown</option>
+                            <option value="checkbox">Checkbox</option>
+                            <option value="radio">Radio</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <input type="text" name="Fields[${fieldCount}].FieldOptions" class="form-control" placeholder="Options (comma separated)" />
+                    </div>
+                    <div class="form-check">
+                        <input type="checkbox" name="Fields[${fieldCount}].IsRequired" class="form-check-input" />
+                        <label class="form-check-label">Required</label>
+                    </div>
+                    <button type="button" class="btn btn-sm btn-danger" onclick="removeField(${fieldCount})">Remove</button>
+                </div>
+            `;
+            container.insertAdjacentHTML('beforeend', fieldHtml);
+            fieldCount++;
+        }
+
+        function removeField(id) {
+            document.getElementById(`field-${id}`).remove();
+        }
+    </script>
+}

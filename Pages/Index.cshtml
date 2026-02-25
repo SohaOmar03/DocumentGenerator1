@@ -1,0 +1,62 @@
+﻿@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Home";
+}
+
+<div class="container mt-5">
+    <div class="text-center">
+        <h1 class="display-4">Welcome to Document Generator</h1>
+        <p class="lead">Generate professional documents instantly with our smart templates.</p>
+
+        @if (!User.Identity.IsAuthenticated)
+        {
+            <div class="mt-4">
+                <a asp-area="Identity" asp-page="/Account/Register" class="btn btn-primary btn-lg me-2">
+                    <i class="bi bi-person-plus"></i> Register
+                </a>
+                <a asp-area="Identity" asp-page="/Account/Login" class="btn btn-outline-primary btn-lg">
+                    <i class="bi bi-box-arrow-in-right"></i> Login
+                </a>
+            </div>
+        }
+        else
+        {
+            <div class="mt-4">
+                <a asp-page="/Dashboard" class="btn btn-success btn-lg">
+                    <i class="bi bi-speedometer2"></i> Go to Dashboard
+                </a>
+            </div>
+        }
+    </div>
+
+    <div class="row mt-5">
+        <div class="col-md-4">
+            <div class="card h-100">
+                <div class="card-body text-center">
+                    <i class="bi bi-file-text" style="font-size: 3rem;"></i>
+                    <h5 class="card-title mt-3">Smart Templates</h5>
+                    <p class="card-text">Choose from our collection of professional templates for all your document needs.</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100">
+                <div class="card-body text-center">
+                    <i class="bi bi-lightning-charge" style="font-size: 3rem;"></i>
+                    <h5 class="card-title mt-3">Instant Generation</h5>
+                    <p class="card-text">Fill out simple forms and get your PDF document in seconds.</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100">
+                <div class="card-body text-center">
+                    <i class="bi bi-shield-check" style="font-size: 3rem;"></i>
+                    <h5 class="card-title mt-3">Secure & Reliable</h5>
+                    <p class="card-text">Your documents are safe with our secure system and encryption.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

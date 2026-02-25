@@ -1,0 +1,110 @@
+﻿@page "{id:int}"
+@model DocumentGenerator1.Pages.Admin.Templates.EditModel
+@{
+    ViewData["Title"] = "Edit Template";
+}
+
+<div class="container mt-4">
+    <h1>Edit Template: @Model.Template.Name</h1>
+
+    <form method="post" enctype="multipart/form-data">
+        <input type="hidden" asp-for="Input.Id" />
+
+        <div class="row">
+            <div class="col-md-8">
+                <div class="card">
+                    <div class="card-body">
+                        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+                        <div class="form-group mb-3">
+                            <label asp-for="Input.Name" class="control-label"></label>
+                            <input asp-for="Input.Name" class="form-control" />
+                            <span asp-validation-for="Input.Name" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <label asp-for="Input.Description" class="control-label"></label>
+                            <textarea asp-for="Input.Description" class="form-control" rows="3"></textarea>
+                            <span asp-validation-for="Input.Description" class="text-danger"></span>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group mb-3">
+                                    <label asp-for="Input.Price" class="control-label"></label>
+                                    <input asp-for="Input.Price" class="form-control" />
+                                    <span asp-validation-for="Input.Price" class="text-danger"></span>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group mb-3">
+                                    <label asp-for="Input.ReviewPeriodDays" class="control-label"></label>
+                                    <input asp-for="Input.ReviewPeriodDays" class="form-control" type="number" />
+                                    <span asp-validation-for="Input.ReviewPeriodDays" class="text-danger"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <label asp-for="Input.TemplateFile" class="control-label"></label>
+                            <input asp-for="Input.TemplateFile" class="form-control" type="file" />
+                            @if (!string.IsNullOrEmpty(Model.Template.TemplatePath))
+                            {
+                                <small class="form-text text-muted">
+                                    Current file: <a href="@Model.Template.TemplatePath" target="_blank">View</a>
+                                </small>
+                            }
+                            <span asp-validation-for="Input.TemplateFile" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <div class="form-check">
+                                <input asp-for="Input.IsActive" class="form-check-input" />
+                                <label asp-for="Input.IsActive" class="form-check-label"></label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card">
+                    <div class="card-header">
+                        <h5>Template Info</h5>
+                    </div>
+                    <div class="card-body">
+                        <p><strong>Created:</strong> @Model.Template.CreatedAt.ToString("yyyy-MM-dd")</p>
+                        <p><strong>Last Updated:</strong> @(Model.Template.UpdatedAt?.ToString("yyyy-MM-dd") ?? "Never")</p>
+                        <p><strong>Documents Generated:</strong> @(Model.Template.Documents?.Count ?? 0)</p>
+                    </div>
+                </div>
+
+                <div class="card mt-3">
+                    <div class="card-header">
+                        <h5>Actions</h5>
+                    </div>
+                    <div class="card-body">
+                        <a asp-page="Preview" asp-route-id="@Model.Template.Id" class="btn btn-info w-100 mb-2">
+                            <i class="bi bi-eye"></i> Preview Template
+                        </a>
+                        <a asp-page="Duplicate" asp-route-id="@Model.Template.Id" class="btn btn-secondary w-100 mb-2">
+                            <i class="bi bi-copy"></i> Duplicate
+                        </a>
+                        <a asp-page="Delete" asp-route-id="@Model.Template.Id" class="btn btn-danger w-100">
+                            <i class="bi bi-trash"></i> Delete
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-3">
+            <button type="submit" class="btn btn-primary">Save Changes</button>
+            <a asp-page="Index" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,207 @@
+﻿@page "{id:int}"
+@model DocumentGenerator1.Pages.Admin.Documents.ReviewModel
+@{
+    ViewData["Title"] = "Review Document";
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>Review Document #@Model.Document.Id</h1>
+        <a asp-page="/Admin/Documents/Index" class="btn btn-secondary">
+            <i class="bi bi-arrow-left"></i> Back to List
+        </a>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">@TempData["Success"]</div>
+    }
+
+    <div class="row">
+        <div class="col-md-8">
+            <!-- Document Details Card -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5>Document Information</h5>
+                </div>
+                <div class="card-body">
+                    <table class="table table-borderless">
+                        <tr>
+                            <th style="width: 150px;">Template:</th>
+                            <td>@Model.Document.Template?.Name</td>
+                        </tr>
+                        <tr>
+                            <th>User:</th>
+                            <td>@Model.Document.User?.FirstName @Model.Document.User?.LastName</td>
+                        </tr>
+                        <tr>
+                            <th>Email:</th>
+                            <td>@Model.Document.User?.Email</td>
+                        </tr>
+                        <tr>
+                            <th>Created:</th>
+                            <td>@Model.Document.CreatedAt.ToString("yyyy-MM-dd HH:mm")</td>
+                        </tr>
+                        <tr>
+                            <th>Review Date:</th>
+                            <td>
+                                @if (Model.Document.ReviewDate.HasValue)
+                                {
+                                    @Model.Document.ReviewDate.Value.ToString("yyyy-MM-dd")
+                                    @if (Model.Document.ReviewDate.Value < DateTime.Now)
+                                    {
+                                        <span class="badge bg-danger ms-2">Overdue</span>
+                                    }
+                                }
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Form Data Card -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5>Form Data</h5>
+                </div>
+                <div class="card-body">
+                    @if (Model.FormData != null && Model.FormData.Any())
+                    {
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Field</th>
+                                    <th>Value</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in Model.FormData)
+                                {
+                                    <tr>
+                                        <td>@item.Key</td>
+                                        <td>@item.Value</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    }
+                    else
+                    {
+                        <p class="text-muted">No form data available.</p>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <!-- Actions Card -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5>Actions</h5>
+                </div>
+                <div class="card-body">
+                    @if (Model.Document.PdfContent != null)
+                    {
+                        <a asp-page="/DownloadDocument" asp-route-id="@Model.Document.Id"
+                           class="btn btn-info w-100 mb-2" target="_blank">
+                            <i class="bi bi-file-pdf"></i> Preview PDF
+                        </a>
+                    }
+
+                    @if (Model.Document.Status == "Pending")
+                    {
+                        <button type="button" class="btn btn-success w-100 mb-2"
+                                data-bs-toggle="modal" data-bs-target="#approveModal">
+                            <i class="bi bi-check-circle"></i> Approve Document
+                        </button>
+
+                        <button type="button" class="btn btn-danger w-100"
+                                data-bs-toggle="modal" data-bs-target="#rejectModal">
+                            <i class="bi bi-x-circle"></i> Reject Document
+                        </button>
+                    }
+                    else
+                    {
+                        <div class="alert alert-@(Model.Document.Status == "Approved" ? "success" : "danger")">
+                            Document is already @Model.Document.Status
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <!-- Review Notes Card -->
+            <div class="card">
+                <div class="card-header">
+                    <h5>Review History</h5>
+                </div>
+                <div class="card-body">
+                    @if (Model.Document.ApprovedAt.HasValue)
+                    {
+                        <p><strong>Approved:</strong> @Model.Document.ApprovedAt.Value.ToString("yyyy-MM-dd HH:mm")</p>
+                    }
+
+                    @if (!string.IsNullOrEmpty(Model.Document.QuestionnaireResponses))
+                    {
+                        <p><strong>Last Updated:</strong> @Model.Document.CreatedAt.ToString("yyyy-MM-dd HH:mm")</p>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Approve Modal -->
+    <div class="modal fade" id="approveModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Approve Document</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <form method="post" asp-page-handler="Approve">
+                    <input type="hidden" name="id" value="@Model.Document.Id" />
+                    <div class="modal-body">
+                        <p>Are you sure you want to approve this document?</p>
+                        <p>The user will be notified via email and can download the PDF.</p>
+
+                        <div class="form-group mt-3">
+                            <label>Set Review Date:</label>
+                            <input type="date" name="reviewDate" class="form-control"
+                                   value="@DateTime.Now.AddMonths(1).ToString("yyyy-MM-dd")" />
+                            <small class="text-muted">When should this document be reviewed again?</small>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-success">Approve</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Reject Modal -->
+    <div class="modal fade" id="rejectModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Reject Document</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <form method="post" asp-page-handler="Reject">
+                    <input type="hidden" name="id" value="@Model.Document.Id" />
+                    <div class="modal-body">
+                        <div class="form-group">
+                            <label>Reason for Rejection:</label>
+                            <textarea name="reason" class="form-control" rows="4" required></textarea>
+                            <small class="text-muted">This reason will be sent to the user.</small>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-danger">Reject</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

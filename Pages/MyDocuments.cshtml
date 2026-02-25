@@ -1,0 +1,76 @@
+﻿@page
+@model DocumentGenerator1.Pages.MyDocumentsModel
+@{
+    ViewData["Title"] = "My Documents";
+}
+
+<div class="container mt-4">
+    <h1>My Documents</h1>
+
+    <div class="card mt-4">
+        <div class="card-body">
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>Document</th>
+                        <th>Template</th>
+                        <th>Created</th>
+                        <th>Status</th>
+                        <th>Review Date</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var doc in Model.Documents)
+                    {
+                        <tr>
+                            <td>Document #@doc.Id</td>
+                            <td>@doc.Template?.Name</td>
+                            <td>@doc.CreatedAt.ToString("yyyy-MM-dd HH:mm")</td>
+                            <td>
+                                @switch (doc.Status)
+                                {
+                                    case "Pending":
+                                        <span class="badge bg-warning">Pending Review</span>
+                                        break;
+                                    case "Approved":
+                                        <span class="badge bg-success">Approved</span>
+                                        break;
+                                    case "Rejected":
+                                        <span class="badge bg-danger">Rejected</span>
+                                        break;
+                                }
+                            </td>
+                            <td>
+                                @if (doc.ReviewDate.HasValue)
+                                {
+                                    @doc.ReviewDate.Value.ToString("yyyy-MM-dd")
+                                    @if (doc.ReviewDate.Value < DateTime.Now && !doc.IsReviewed)
+                                    {
+                                        <span class="badge bg-danger">Overdue</span>
+                                    }
+                                }
+                            </td>
+                            <td>
+                                @if (doc.Status == "Approved")
+                                {
+                                    <a asp-page="/DownloadDocument" asp-route-id="@doc.Id" class="btn btn-sm btn-success">
+                                        <i class="bi bi-download"></i> Download
+                                    </a>
+                                }
+                                <a asp-page="/DocumentDetails" asp-route-id="@doc.Id" class="btn btn-sm btn-info">
+                                    <i class="bi bi-eye"></i> View
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+
+            @if (!Model.Documents.Any())
+            {
+                <p class="text-muted text-center">No documents found.</p>
+            }
+        </div>
+    </div>
+</div>

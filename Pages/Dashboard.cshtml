@@ -1,0 +1,163 @@
+﻿@page
+@model DashboardModel
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <h1>Welcome, @User.Identity.Name!</h1>
+            <hr />
+        </div>
+    </div>
+
+    @if (User.IsInRole("Admin"))
+    {
+        <div class="row">
+            <div class="col-md-3 mb-3">
+                <div class="card text-white bg-primary">
+                    <div class="card-body">
+                        <h5 class="card-title">Total Users</h5>
+                        <p class="card-text display-4">@Model.TotalUsers</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="card text-white bg-success">
+                    <div class="card-body">
+                        <h5 class="card-title">Total Documents</h5>
+                        <p class="card-text display-4">@Model.TotalDocuments</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="card text-white bg-info">
+                    <div class="card-body">
+                        <h5 class="card-title">Templates</h5>
+                        <p class="card-text display-4">@Model.TotalTemplates</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="card text-white bg-warning">
+                    <div class="card-body">
+                        <h5 class="card-title">Revenue</h5>
+                        <p class="card-text display-4">$@Model.TotalRevenue</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+    @if (User.IsInRole("Distributor"))
+    {
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <div class="card">
+                    <div class="card-header">
+                        <h5>My End Users</h5>
+                    </div>
+                    <div class="card-body">
+                        <h3>@Model.MyEndUsersCount</h3>
+                        <p>Registered End Users</p>
+                        <a href="/Distributor/EndUsers" class="btn btn-primary">Manage End Users</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 mb-3">
+                <div class="card">
+                    <div class="card-header">
+                        <h5>My Rewards</h5>
+                    </div>
+                    <div class="card-body">
+                        <h3>$@Model.MyRewards</h3>
+                        <p>Pending Rewards</p>
+                        <a href="/Distributor/Rewards" class="btn btn-success">View Rewards</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+    @if (User.IsInRole("EndUser"))
+    {
+        <div class="row">
+            <div class="col-md-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h5>My Documents</h5>
+                    </div>
+                    <div class="card-body">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Document</th>
+                                    <th>Template</th>
+                                    <th>Status</th>
+                                    <th>Created</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var doc in Model.MyDocuments)
+                                {
+                                    <tr>
+                                        <td>Document #@doc.Id</td>
+                                        <td>@doc.Template?.Name</td>
+                                        <td>
+                                            <span class="badge bg-@(doc.Status == "Approved" ? "success" : "warning")">
+                                                @doc.Status
+                                            </span>
+                                        </td>
+                                        <td>@doc.CreatedAt.ToShortDateString()</td>
+                                        <td>
+                                            @if (doc.Status == "Approved")
+                                            {
+                                                <a href="/Documents/Download/@doc.Id" class="btn btn-sm btn-success">Download</a>
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Available Templates</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        @foreach (var template in Model.Templates)
+                        {
+                            <div class="col-md-4 mb-3">
+                                <div class="card h-100">
+                                    <div class="card-body">
+                                        <h5 class="card-title">@template.Name</h5>
+                                        <p class="card-text">@template.Description</p>
+                                        <p class="card-text">
+                                            <strong>Price:</strong> $@template.Price
+                                        </p>
+                                        @if (!User.IsInRole("Admin"))
+                                        {
+                                            <a href="/Generate/@template.Id" class="btn btn-primary">
+                                                Generate Document
+                                            </a>
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

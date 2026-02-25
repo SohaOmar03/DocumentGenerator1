@@ -1,0 +1,148 @@
+﻿@page
+@model DocumentGenerator1.Pages.Admin.Documents.IndexModel
+@{
+    ViewData["Title"] = "Manage Documents";
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>Manage Documents</h1>
+        <div>
+            <a asp-page="/Admin/Reports/Index" class="btn btn-info">
+                <i class="bi bi-file-pdf"></i> Reports
+            </a>
+        </div>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card text-white bg-primary">
+                <div class="card-body">
+                    <h5 class="card-title">Total Documents</h5>
+                    <p class="card-text display-6">@Model.TotalDocuments</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-warning">
+                <div class="card-body">
+                    <h5 class="card-title">Pending Review</h5>
+                    <p class="card-text display-6">@Model.PendingDocuments</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-success">
+                <div class="card-body">
+                    <h5 class="card-title">Approved</h5>
+                    <p class="card-text display-6">@Model.ApprovedDocuments</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-danger">
+                <div class="card-body">
+                    <h5 class="card-title">Overdue Reviews</h5>
+                    <p class="card-text display-6">@Model.OverdueReviews</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filter -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="get" class="row g-3">
+                <div class="col-md-3">
+                    <select name="status" class="form-control" asp-items="Model.StatusList">
+                        <option value="">All Status</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <input type="date" name="fromDate" class="form-control" value="@Model.FromDate?.ToString("yyyy-MM-dd")"
+                           placeholder="From Date" />
+                </div>
+                <div class="col-md-3">
+                    <input type="date" name="toDate" class="form-control" value="@Model.ToDate?.ToString("yyyy-MM-dd")"
+                           placeholder="To Date" />
+                </div>
+                <div class="col-md-3">
+                    <button type="submit" class="btn btn-primary">Filter</button>
+                    <a asp-page="Index" class="btn btn-secondary">Clear</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Documents Table -->
+    <div class="card">
+        <div class="card-body">
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>User</th>
+                        <th>Template</th>
+                        <th>Created</th>
+                        <th>Status</th>
+                        <th>Review Date</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var doc in Model.Documents)
+                    {
+                        <tr class="@(doc.ReviewDate < DateTime.Now && !doc.IsReviewed ? "table-danger" : "")">
+                            <td>#@doc.Id</td>
+                            <td>@doc.User?.FirstName @doc.User?.LastName</td>
+                            <td>@doc.Template?.Name</td>
+                            <td>@doc.CreatedAt.ToString("yyyy-MM-dd")</td>
+                            <td>
+                                @switch (doc.Status)
+                                {
+                                    case "Pending":
+                                        <span class="badge bg-warning">Pending</span>
+                                        break;
+                                    case "Approved":
+                                        <span class="badge bg-success">Approved</span>
+                                        break;
+                                    case "Rejected":
+                                        <span class="badge bg-danger">Rejected</span>
+                                        break;
+                                }
+                            </td>
+                            <td>
+                                @if (doc.ReviewDate.HasValue)
+                                {
+                                    @doc.ReviewDate.Value.ToString("yyyy-MM-dd")
+                                    @if (doc.ReviewDate.Value < DateTime.Now && !doc.IsReviewed)
+                                    {
+                                        <span class="badge bg-danger">Overdue</span>
+                                    }
+                                }
+                            </td>
+                            <td>
+                                <a asp-page="Review" asp-route-id="@doc.Id" class="btn btn-sm btn-info">
+                                    <i class="bi bi-eye"></i> Review
+                                </a>
+                                @if (doc.Status == "Approved")
+                                {
+                                    <a asp-page="/DownloadDocument" asp-route-id="@doc.Id"
+                                       class="btn btn-sm btn-success" target="_blank">
+                                        <i class="bi bi-download"></i>
+                                    </a>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+
+            @if (!Model.Documents.Any())
+            {
+                <p class="text-muted text-center">No documents found.</p>
+            }
+        </div>
+    </div>
+</div>

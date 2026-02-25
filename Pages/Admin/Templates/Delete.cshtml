@@ -1,0 +1,73 @@
+﻿@page "{id:int}"
+@model DocumentGenerator1.Pages.Admin.Templates.DeleteModel
+@{
+    ViewData["Title"] = "Delete Template";
+}
+
+<div class="container mt-4">
+    <div class="alert alert-danger">
+        <h2>Are you sure you want to delete this template?</h2>
+        <p>This action cannot be undone.</p>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h4>@Model.Template.Name</h4>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <dl class="row">
+                        <dt class="col-sm-4">Description</dt>
+                        <dd class="col-sm-8">@Model.Template.Description</dd>
+
+                        <dt class="col-sm-4">Price</dt>
+                        <dd class="col-sm-8">$@Model.Template.Price</dd>
+
+                        <dt class="col-sm-4">Status</dt>
+                        <dd class="col-sm-8">
+                            @if (Model.Template.IsActive)
+                            {
+                                <span class="badge bg-success">Active</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-danger">Inactive</span>
+                            }
+                        </dd>
+                    </dl>
+                </div>
+                <div class="col-md-6">
+                    <dl class="row">
+                        <dt class="col-sm-4">Created</dt>
+                        <dd class="col-sm-8">@Model.Template.CreatedAt.ToString("yyyy-MM-dd HH:mm")</dd>
+
+                        <dt class="col-sm-4">Documents</dt>
+                        <dd class="col-sm-8">@(Model.Template.Documents?.Count ?? 0)</dd>
+
+                        <dt class="col-sm-4">Review Period</dt>
+                        <dd class="col-sm-8">@Model.Template.ReviewPeriodDays days</dd>
+                    </dl>
+                </div>
+            </div>
+
+            @if (Model.Template.Documents != null && Model.Template.Documents.Any())
+            {
+                <div class="alert alert-warning mt-3">
+                    <i class="bi bi-exclamation-triangle"></i>
+                    This template has @Model.Template.Documents.Count associated document(s).
+                    Deleting it will affect these documents.
+                </div>
+            }
+        </div>
+        <div class="card-footer">
+            <form method="post">
+                <input type="hidden" asp-for="Template.Id" />
+                <button type="submit" class="btn btn-danger">
+                    <i class="bi bi-trash"></i> Delete Template
+                </button>
+                <a asp-page="Index" class="btn btn-secondary">Cancel</a>
+            </form>
+        </div>
+    </div>
+</div>
